@@ -3,7 +3,6 @@ import { Link, Route, Routes} from "react-router-dom";
 import { useLocation } from "react-router-dom"
 
 import AboutMe from "./pages/about-me"
-import ImageApi from "./pages/image-api"
 import Contact from "./pages/contact"
 
 import MailMares from "./pages/project-pages/mail-mares-project"
@@ -383,7 +382,6 @@ function App() {
                       }
                 />
                 <Route path="/about-me" element={<AboutMe />} />
-                <Route path="/image-api" element={<ImageApi />} />
                 <Route path="/contact" element={<Contact />} />
 
                 <Route path="/mail-mares" element={<MailMares />} />
