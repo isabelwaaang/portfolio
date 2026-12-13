@@ -89,7 +89,7 @@ function App() {
   useEffect(() => {
     if (!isMCSROpen || mcsrData) return;
 
-    fetch("/api/mcsr/p1cotee")
+    fetch("https://api.mcsrranked.com/users/p1cotee")
       .then((res) => {
         if (!res.ok) throw new Error("couldn't load stats");
         return res.json();
