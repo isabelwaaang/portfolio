@@ -33,11 +33,19 @@ import PauseButton from "./assets/music player/pause-button.png"
 import SkipButton from "./assets/music player/forward-button.png"
 import BackButton from "./assets/music player/back-button.png"
 
+import FolderIcon from "./assets/desktop/icons/folder-icon.png"
 import MusicPlayerIcon from "./assets/desktop/icons/music-player.png"
+import MCSRIcon from "./assets/desktop/icons/mcsr-icon.png"
 //import FilmIcon from "./assets/desktop/icons/film-icon.png"
 //import GamesIcon from "./assets/desktop/icons/games-icon.png"
 
 import Click from "./assets/sound-effects/click.mp3"
+
+type MCSRProfile = {
+  nickname: string;
+  eloRate: number | null;
+  eloRank: number | null;
+};
 
 import { useDraggable } from "./useDraggable";
 
@@ -46,7 +54,13 @@ function App() {
   const [experenceOpen, setExperienceOpen] = useState(false);
   //const [interestsOpen, setInterestsOpen] = useState(false);
 
+  const [isFolderOpen, setIsFolderOpen] = useState(false);
+
   const [isMusicOpen, setIsMusicOpen] = useState(false);
+
+  const [isMCSROpen, setIsMCSROpen] = useState(false);
+  const [mcsrData, setMCSRData] = useState<MCSRProfile | null>(null);
+  const [mcsrError, setMCSRError] = useState<string | null>(null);
 
   {/* music player stuff */}
   const [isPlaying, setIsPlaying] = useState(false);
@@ -57,7 +71,8 @@ function App() {
   const navItem = "relative text-[#83B0E1] font-pixel before:absolute before:-left-4 before:top-1/2 before:-translate-y-1/2 before:text-sm hover:before:content-['>']";
 
   const musicWin = useDraggable();
-  const [front, setFront] = useState<"main" | "music">("main");
+  const MCSRWin = useDraggable();
+  const [front, setFront] = useState<"music" | "mcsr">("music");
 
   useEffect(() => {
     if (!audioRef.current) return;
@@ -70,6 +85,18 @@ function App() {
 
     audioRef.current.volume = 0.05;
   }, [isPlaying, currentIndex]);
+
+  useEffect(() => {
+    if (!isMCSROpen || mcsrData) return;
+
+    fetch("/api/mcsr/p1cotee")
+      .then((res) => {
+        if (!res.ok) throw new Error("couldn't load stats");
+        return res.json();
+      })
+      .then((json) => setMCSRData(json.data ?? json))
+      .catch((e: Error) => setMCSRError(e.message));
+  }, [isMCSROpen, mcsrData]);
 
 
   const handleNext = () => {
@@ -92,26 +119,89 @@ function App() {
     ? "C:\\users\\isabel\\home"
     : `C:\\users\\isabel${location.pathname.replaceAll("/", "\\")}`;
 
-  return (
-    
+  const elo = mcsrData?.eloRate ?? "unranked";
+  const rank = mcsrData?.eloRank ?? "-";
 
+  return (
     <main className="bg-[#e1ecf7]">
       <audio
         ref={audioRef}
         src={playlist[currentIndex]}
         onEnded={handleNext}
       />
+
+      {/* folder icon */}
+      <div
+        className="absolute top-[2%] left-[2%] w-24 h-auto cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95"
+        onClick={() => {
+          playClickSound();
+          setIsFolderOpen(!isFolderOpen);
+        }}
+      >
+        <img src={FolderIcon} className="w-full h-full [image-rendering:pixelated]" />
+        <div className="absolute top-20 left-1 text-[#83B0E1] text-lg font-pixel">interests</div>
+      </div>
+
       {/* music player icon */}
+      {isFolderOpen && (
+        <div
+          className="pop-in absolute top-[15%] left-[2%] w-24 h-auto cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95"
+          onClick={() => {
+            playClickSound();
+            setIsMusicOpen(true);
+            setFront("music");
+          }}
+        >
+          <img src={MusicPlayerIcon} className="w-full h-full [image-rendering:pixelated]" />
+          <div className="absolute top-20 left-1 text-[#83B0E1] text-lg font-pixel">music.exe</div>
+        </div>
+      )}
+
+      {/* mcsr icon */}
+      {isFolderOpen && (
+        <div
+          className="pop-in absolute top-[28%] left-[2%] w-24 h-auto cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95"
+          style={{ animationDelay: "0.1s" }}
+          onClick={() => {
+            playClickSound();
+            setIsMCSROpen(true);
+            setFront("mcsr");
+          }}
+        >
+          <img src={MCSRIcon} className="w-full h-full [image-rendering:pixelated]" />
+          <div className="absolute top-20 left-3 text-[#83B0E1] text-lg font-pixel">mcsr.exe</div>
+        </div>
+      )}
+
+
+      {/*
+      {/* music player icon 
       <div
         className="absolute top-[2%] left-[2%] w-24 h-auto cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95"
         onClick={() => {
           playClickSound();
           setIsMusicOpen(true);
+          setFront("music");
         }}
       >
         <img src={MusicPlayerIcon} className="w-full h-full [image-rendering:pixelated]" />
         <div className="absolute top-20 left-1 text-[#83B0E1] text-lg font-pixel">music.exe</div>
       </div>
+
+      {/* mcsr icon 
+      <div
+        className="absolute top-[15%] left-[2%] w-24 h-auto cursor-pointer transition-transform duration-300 hover:scale-105 active:scale-95"
+        onClick={() => {
+          playClickSound();
+          setIsMCSROpen(true);
+          setFront("mcsr");
+        }}
+      >
+        <img src={MCSRIcon} className="w-full h-full [image-rendering:pixelated]" />
+        <div className="absolute top-20 left-3 text-[#83B0E1] text-lg font-pixel">mcsr.exe</div>
+      </div>
+      {/*
+
 
       {/* film  icon 
       <div className="absolute top-[20%] left-[2%] w-24 h-auto">
@@ -173,6 +263,44 @@ function App() {
               <div className="absolute top-1/2 left-1/2 w-1 h-5 bg-white -translate-x-1/2 -translate-y-1/2 -rotate-45" />
             </button>
           </div>
+        </div>
+      )}
+
+      {isMCSROpen && (
+        <div
+          style={{ ...MCSRWin.style, zIndex: front === "mcsr" ? 20 : 10 }}
+          onPointerDown={() => setFront("mcsr")}
+          className="absolute top-[15%] right-10 bg-[#83B0E1] text-white w-[20%] h-[20%] flex items-center justify-center pt-10"
+        >
+          <div {...MCSRWin.handle} className="absolute top-0 left-0 w-full h-12" />
+
+          <div className="absolute top-2 left-5 text-white text-lg font-pixel pointer-events-none">
+            mcsr stats
+          </div>
+
+          <div className="bg-white w-[95%] h-[93%] border-8 border-[#AECBEB] flex flex-col items-center justify-center">
+            {mcsrError ? (
+              <div className="text-[#83B0E1] font-pixel">{mcsrError}</div>
+            ) : !mcsrData ? (
+              <div className="text-[#83B0E1] font-pixel">loading...</div>
+            ) : (
+              <>
+                <div className="text-[#83B0E1] font-pixel">current elo: {elo}</div>
+                <div className="text-[#83B0E1] font-pixel">current rank: {rank}</div>
+              </>
+            )}
+          </div>
+
+          <button
+            className="absolute top-2 right-2 bg-[#AECBEB] w-8 h-8"
+            onClick={() => {
+              setIsMCSROpen(false);
+              playClickSound();
+            }}
+          >
+            <div className="absolute top-1/2 left-1/2 w-1 h-5 bg-white -translate-x-1/2 -translate-y-1/2 rotate-45" />
+            <div className="absolute top-1/2 left-1/2 w-1 h-5 bg-white -translate-x-1/2 -translate-y-1/2 -rotate-45" />
+          </button>
         </div>
       )}
       
